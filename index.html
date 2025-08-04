@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Mode Coding Instructor AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- Theme Variables --- */
+        :root {
+            --primary: #7e6fff;
+            --primary-dark: #6a5af9;
+            --secondary: #00d4ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 280px;
+            --transition: all 0.3s ease;
+
+            /* Dark Theme Colors (Default) */
+            --bg-color: #121826;
+            --card-color: #1e293b;
+            --border-color: #2d3749;
+            --text-primary-color: #e2e8f0;
+            --text-secondary-color: #94a3b8;
+            --code-bg-color: #0f172a;
+            --sidebar-bg: #0c1120;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        body.light-mode {
+            /* Light Theme Colors */
+            --bg-color: #f1f5f9;
+            --card-color: #ffffff;
+            --border-color: #e2e8f0;
+            --text-primary-color: #1e293b;
+            --text-secondary-color: #64748b;
+            --code-bg-color: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --modal-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary-color);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 25px 0;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 0 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            padding: 0 15px;
+            flex-grow: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary-color);
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(126, 111, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px 25px 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary-color);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .sidebar-footer p {
+            margin-bottom: 5px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            transition: var(--transition);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-primary-color);
+        }
+
+        .user-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary-color);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: rgba(126, 111, 255, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        .btn.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-color);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+        
+        body.dark-mode .card {
+             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* Input/Output Sections */
+        .input-section, .output-section { grid-column: span 2; }
+        .instructions { background: color-mix(in srgb, var(--card-color) 70%, transparent); border-left: 4px solid var(--primary); padding: 18px 20px; border-radius: 12px; margin-bottom: 25px; display: flex; gap: 15px; backdrop-filter: blur(5px); }
+        .instructions i { color: var(--primary); font-size: 1.4rem; margin-top: 3px; }
+        .instructions p { margin-bottom: 10px; color: var(--text-primary-color); line-height: 1.6; }
+
+        label { display: block; margin-bottom: 12px; font-weight: 600; color: var(--text-primary-color); display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+        textarea#questionInput { width: 100%; padding: 18px; border: 1px solid var(--border-color); border-radius: 12px; font-size: 16px; min-height: 150px; resize: vertical; transition: var(--transition); background: color-mix(in srgb, var(--bg-color) 50%, transparent); color: var(--text-primary-color); font-family: 'Segoe UI', monospace; }
+        textarea#questionInput:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(126, 111, 255, 0.2); }
+        textarea#questionInput::placeholder { color: var(--text-secondary-color); }
+
+        button#askButton { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 18px 25px; border: none; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: 600; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; box-shadow: 0 4px 15px rgba(126, 111, 255, 0.3); }
+        button#askButton:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(126, 111, 255, 0.4); }
+        button#askButton:disabled { background: var(--text-secondary-color); cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .output-container { border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--bg-color) 50%, transparent); }
+        #outputArea { padding: 30px; min-height: 250px; line-height: 1.7; font-size: 16px; background: transparent; max-height: 500px; overflow-y: auto; }
+        #outputArea::-webkit-scrollbar { width: 8px; }
+        #outputArea::-webkit-scrollbar-track { background: var(--border-color); border-radius: 4px; }
+        #outputArea::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        #outputArea p, #outputArea ul, #outputArea ol { margin-bottom: 20px; }
+        #outputArea ul, #outputArea ol { padding-left: 25px; }
+        #outputArea code { background: var(--code-bg-color); color: var(--secondary); padding: 3px 10px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 15px; border: 1px solid var(--border-color); }
+        #outputArea pre { background: var(--code-bg-color); padding: 20px; border-radius: 12px; margin: 20px 0; overflow-x: auto; border: 1px solid var(--border-color); }
+        #outputArea pre code { background: transparent; padding: 0; border: none; color: var(--text-primary-color); }
+        #outputArea strong, #outputArea b { color: var(--primary); }
+
+        .loading-indicator { display: none; text-align: center; padding: 30px; }
+        .spinner { width: 50px; height: 50px; border: 5px solid rgba(126, 111, 255, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-message { color: var(--danger); background: rgba(239, 68, 68, 0.1); padding: 20px; border-radius: 12px; margin: 15px 0; border-left: 4px solid var(--danger); font-weight: 500; display: flex; gap: 12px; align-items: center; }
+
+        /* Stats Cards */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .stat-card { background: color-mix(in srgb, var(--bg-color) 70%, transparent); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color); text-align: center; transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .stat-value { font-size: 2.5rem; font-weight: 700; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0; }
+        .stat-label { color: var(--text-secondary-color); font-size: 0.95rem; }
+
+        /* DSA Grid */
+        .dsa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 20px; text-align: center; }
+        .dsa-item { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 15px; border-radius: 12px; transition: var(--transition); background: color-mix(in srgb, var(--bg-color) 70%, transparent); border: 1px solid var(--border-color); }
+        .dsa-item:hover { transform: translateY(-5px); background: rgba(126, 111, 255, 0.1); color: var(--primary); border-color: var(--primary); }
+        .dsa-item i { font-size: 2rem; color: var(--primary); transition: var(--transition); }
+        .dsa-item:hover i { color: inherit; }
+        .dsa-item span { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary-color); transition: var(--transition); }
+        .dsa-item:hover span { color: inherit; }
+
+        /* Profile Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--modal-bg); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: var(--card-color); padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .modal-header h3 { font-size: 1.5rem; }
+        .close-modal-btn { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-secondary-color); }
+        .profile-info { text-align: center; }
+        #profile-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--primary); margin-bottom: 10px; object-fit: cover; }
+        #image-upload-input { display: none; }
+        #profile-name-input { width: 100%; padding: 12px; margin: 15px 0; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1.1rem; text-align: center; background: var(--bg-color); color: var(--text-primary-color); }
+        #profile-name-input:focus { outline: none; border-color: var(--primary); }
+        .modal-footer { margin-top: 25px; display: flex; gap: 15px; }
+        #save-profile-feedback { color: var(--success); font-size: 0.9rem; margin-top: 15px; opacity: 0; transition: opacity 0.3s; }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) { .dashboard { grid-template-columns: 1fr; } .input-section, .output-section { grid-column: span 1; } }
+        @media (max-width: 768px) { .sidebar { width: 70px; } .sidebar:hover { width: var(--sidebar-width); } .logo-text, .menu-text, .sidebar-footer p { display: none; } .sidebar:hover .logo-text, .sidebar:hover .menu-text, .sidebar:hover .sidebar-footer p { display: block; } .logo { justify-content: center; padding: 0 10px 20px; } .menu-item { justify-content: center; padding: 15px; } .main-content { margin-left: 70px; padding: 20px; } .header { flex-direction: column; align-items: flex-start; gap: 20px; } .header h1 { font-size: 1.8rem; } }
+        @media (max-width: 480px) { .sidebar { display: none; } .main-content { margin-left: 0; } .stats { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-robot"></i></div>
+            <div class="logo-text">Code Mentor AI</div>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active"><i class="fas fa-home"></i><span class="menu-text">Dashboard</span></div>
+            <div class="menu-item"><i class="fas fa-history"></i><span class="menu-text">History</span></div>
+            <div class="menu-item"><i class="fas fa-book"></i><span class="menu-text">Tutorials</span></div>
+            <div class="menu-item"><i class="fas fa-code"></i><span class="menu-text">Playground</span></div>
+            <div class="menu-item"><i class="fas fa-cog"></i><span class="menu-text">Settings</span></div>
+        </div>
+        <div class="sidebar-footer">
+            <p id="copyright-notice"></p>
+            <p>Developed by Priyanshu Kajidwar</p>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="header">
+            <h1>Coding Instructor AI</h1>
+            <div class="user-controls">
+                <button class="btn" id="theme-toggle-btn">
+                    <i id="theme-toggle-icon" class="fas fa-sun"></i>
+                    <span id="theme-toggle-text">Light Mode</span>
+                </button>
+                <button class="btn" id="profile-btn">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <!-- Stats & DSA Cards -->
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-chart-line" style="color: var(--primary);"></i> Your Stats</h2></div>
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat-card"><i class="fas fa-code-branch fa-2x" style="color: var(--primary);"></i><div class="stat-value">1,248</div><div class="stat-label">Questions Solved</div></div>
+                        <div class="stat-card"><i class="fas fa-language fa-2x" style="color: var(--secondary);"></i><div class="stat-value">24</div><div class="stat-label">Languages</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2><i class="fas fa-cogs" style="color: var(--success);"></i> DSA Specialties</h2></div>
+                <div class="card-body">
+                    <div class="dsa-grid">
+                        <div class="dsa-item"><i class="fas fa-sitemap"></i><span>Trees</span></div>
+                        <div class="dsa-item"><i class="fas fa-project-diagram"></i><span>Graphs</span></div>
+                        <div class="dsa-item"><i class="fas fa-sort-amount-down"></i><span>Sorting</span></div>
+                        <div class="dsa-item"><i class="fas fa-search"></i><span>Searching</span></div>
+                        <div class="dsa-item"><i class="fas fa-layer-group"></i><span>Stacks</span></div>
+                        <div class="dsa-item"><i class="fas fa-link"></i><span>Linked Lists</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input & Output Sections -->
+            <div class="card input-section">
+                <div class="card-header"><h2><i class="fas fa-question-circle" style="color: var(--secondary);"></i> Ask a Coding Question</h2></div>
+                <div class="card-body">
+                    <div class="instructions"><i class="fas fa-info-circle"></i><div><p><strong>How to use:</strong> Ask any coding-related question. The AI is specialized to help with coding problems, concepts, and algorithms.</p></div></div>
+                    <div class="form-group"><label for="questionInput"><i class="fas fa-terminal"></i> Your Coding Question</label><textarea id="questionInput" placeholder="e.g., Explain closures in JavaScript, How to implement binary search in Python..."></textarea></div>
+                    <button id="askButton"><i class="fas fa-paper-plane"></i> Ask Coding Instructor</button>
+                </div>
+            </div>
+            <div class="card output-section">
+                <div class="card-header"><h2><i class="fas fa-graduation-cap" style="color: var(--success);"></i> Instructor's Response</h2></div>
+                <div class="card-body">
+                    <div class="loading-indicator" id="loadingIndicator"><div class="spinner"></div><p>Analyzing your question...</p></div>
+                    <div class="output-container"><div id="outputArea"><p><strong>Welcome to Coding Instructor AI!</strong> I'm here to help you with any programming questions you have.</p><p>Try asking: <code>"Explain how promises work in JavaScript"</code></p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profile-modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h3>User Profile</h3><button class="close-modal-btn" id="close-modal-btn">×</button></div>
+            <div class="profile-info">
+                <img id="profile-img" src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="User Avatar">
+                <input type="file" id="image-upload-input" accept="image/*">
+                <input type="text" id="profile-name-input" value="Alex Doe">
+            </div>
+            <div id="save-profile-feedback">Profile saved successfully!</div>
+            <div class="modal-footer">
+                <button class="btn" id="change-photo-btn"><i class="fas fa-camera"></i> Change Photo</button>
+                <button class="btn primary" id="save-profile-btn"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const questionInput = document.getElementById('questionInput');
+        const askButton = document.getElementById('askButton');
+        const outputArea = document.getElementById('outputArea');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        // --- API Configuration ---
+        const GEMINI_API_KEY = "AIzaSyB3StHybeL8ax3_YGo6-h13uOa_ilrqAPM"; // <-- PASTE YOUR KEY HERE priyanshu
+        const MODEL_NAME = "gemini-1.5-flash";
+        const systemInstructionText = "You are a friendly and expert Coding Instructor. You only answer coding-related questions. Provide clear, detailed explanations with code examples where appropriate. Use markdown for formatting (e.g., `code`, **bold**, * list item). If a user asks a non-coding question, politely and humorously decline, reminding them you are a specialist in code. For example: 'I'd love to chat about that, but my circuits are wired for code! What programming puzzle can I help you solve today?'";
+
+        // --- Core AI Functionality is here priyanshu ---
+        function formatAIResponse(text) {
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/```([\s\S]*?)```/g, (match, code) => `<pre><code>${code.substring(code.indexOf('\n') + 1).replace(/</g, '<').replace(/>/g, '>')}</code></pre>`).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^\s*[\*-]\s+(.*)/gm, '<li>$1</li>').replace(/<\/li>\n<li>/g, '</li><li>').replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            return formattedText.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('');
+        }
+
+        askButton.addEventListener('click', async () => {
+            const question = questionInput.value.trim();
+            if (!question) {
+                outputArea.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-circle"></i> Please enter a coding question first!</div>';
+                return;
+            }
+            if (GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
+                outputArea.innerHTML = '<div class="error-message"><i class="fas fa-key"></i> API Key Missing. Please add your Gemini API key to the script.</div>';
+                return;
+            }
+            outputArea.innerHTML = '';
+            loadingIndicator.style.display = 'block';
+            askButton.disabled = true;
+
+            const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${GEMINI_API_KEY}`;
+            const requestBody = { contents: [{ role: "user", parts: [{ text: question }] }], systemInstruction: { parts: [{ text: systemInstructionText }] } };
+
+            try {
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(requestBody) });
+                if (!response.ok) { throw new Error((await response.json()).error?.message || `API Error: ${response.status}`); }
+                const data = await response.json();
+                if (data.candidates && data.candidates.length > 0) {
+                    outputArea.innerHTML = formatAIResponse(data.candidates[0].content.parts[0].text);
+                } else if (data.promptFeedback?.blockReason) {
+                    outputArea.innerHTML = `<div class="error-message"><i class="fas fa-ban"></i> Blocked: ${data.promptFeedback.blockReason}.</div>`;
+                } else {
+                    throw new Error("Received an empty or unexpected response from the AI.");
+                }
+            } catch (error) {
+                console.error('Frontend Error:', error);
+                outputArea.innerHTML = `<div class="error-message"><i class="fas fa-bug"></i> Failed to get answer: ${error.message}</div>`;
+            } finally {
+                askButton.disabled = false;
+                loadingIndicator.style.display = 'none';
+            }
+        });
+
+        questionInput.addEventListener('keypress', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askButton.click(); }});
+
+        // --- UI Functionality ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme Toggle
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeToggleIcon = document.getElementById('theme-toggle-icon');
+            const themeToggleText = document.getElementById('theme-toggle-text');
+            
+            const applyTheme = (theme) => {
+                document.body.classList.toggle('light-mode', theme === 'light');
+                themeToggleIcon.className = `fas ${theme === 'light' ? 'fa-sun' : 'fa-moon'}`;
+                themeToggleText.textContent = `${theme.charAt(0).toUpperCase() + theme.slice(1)} Mode`;
+            };
+
+            themeToggleBtn.addEventListener('click', () => {
+                const newTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', newTheme);
+                applyTheme(newTheme);
+            });
+            applyTheme(localStorage.getItem('theme') || 'dark');
+
+            // Profile Modal
+            const profileBtn = document.getElementById('profile-btn');
+            const modalOverlay = document.getElementById('profile-modal-overlay');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const profileImg = document.getElementById('profile-img');
+            const imageUploadInput = document.getElementById('image-upload-input');
+            const changePhotoBtn = document.getElementById('change-photo-btn');
+            const profileNameInput = document.getElementById('profile-name-input');
+            const saveProfileBtn = document.getElementById('save-profile-btn');
+            const saveFeedback = document.getElementById('save-profile-feedback');
+            
+            profileBtn.addEventListener('click', () => modalOverlay.classList.add('active'));
+            closeModalBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
+            modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.classList.remove('active'); });
+            changePhotoBtn.addEventListener('click', () => imageUploadInput.click());
+
+            imageUploadInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => { profileImg.src = event.target.result; };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+
+            saveProfileBtn.addEventListener('click', () => {
+                localStorage.setItem('userProfileName', profileNameInput.value);
+                localStorage.setItem('userProfileImage', profileImg.src);
+                saveFeedback.style.opacity = '1';
+                setTimeout(() => {
+                    saveFeedback.style.opacity = '0';
+                    modalOverlay.classList.remove('active');
+                }, 1500);
+            });
+            
+            // Load saved profile data
+            profileNameInput.value = localStorage.getItem('userProfileName') || 'Your Name';
+            const savedImage = localStorage.getItem('userProfileImage');
+            if (savedImage) profileImg.src = savedImage;
+            
+            // Footer Copyright
+            document.getElementById('copyright-notice').textContent = `© ${new Date().getFullYear()} Code Mentor AI. All Rights Reserved.`;
+        });
+    </script>
+</body>
+</html>
